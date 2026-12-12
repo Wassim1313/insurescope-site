@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#071018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>InsureScope — Satellite Home Insurance, Roof Canopy &amp; Hidden Flood X-Ray</title>
+  <meta name="description" content="See what your insurer's satellite sees before they cancel your policy or before you buy. 5/30/100ft roof defensible rings, hidden 3DEP flood traps, FEMA &amp; 10-yr NOAA hail.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <img class="brand-icon" src="assets/logo_192.png" alt="InsureScope">
+        <div>
+          <div class="brand-name">InsureScope <span class="live-dot"></span></div>
+          <div class="brand-sub">Satellite Roof · Flood Trap · Policy X-Ray</div>
+        </div>
+      </div>
+      <button id="btn-header-pro" class="pro-btn" type="button">★ Go Pro</button>
+    </header>
+
+    <main class="views">
+      <!-- ==================== TAB 1: SATELLITE ROOF & RINGS MAP ==================== -->
+      <section id="view-sat" class="view active" aria-label="Satellite Roof X-Ray Map">
+        <div class="map-wrap">
+          <div id="insure-map"></div>
+
+          <div class="map-overlay-top">
+            <form id="sat-search-form" class="search-pill">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input id="sat-search-input" type="search" placeholder="Enter any US home address or ZIP (e.g. Malibu 90265)..." autocomplete="off">
+              <button type="submit" class="go-chip">X-Ray</button>
+            </form>
+            <div class="layer-chips">
+              <button class="chip active" data-layer="rings" type="button">5·30·100ft Roof Rings</button>
+              <button class="chip active" data-layer="cities" type="button">Crisis Hotspots</button>
+              <button class="chip" data-layer="dark" type="button">Street Map</button>
+              <button class="chip chip-gps" id="btn-gps" type="button">◎ My Roof</button>
+            </div>
+          </div>
+
+          <div class="map-overlay-bot">
+            <div class="storm-strip-head">
+              <span class="badge-live" id="sat-status-badge">0.3M SATELLITE INSPECTOR</span>
+              <span class="storm-meta">IBHS Defensible Space Zones</span>
+            </div>
+            <div class="storm-scroller" id="sat-city-chips"></div>
+            <div class="hail-legend">
+              <i style="background:#F43F5E"></i>5 ft Ember Zone 0
+              <i style="background:#FFC43D"></i>30 ft Tree/Brush Zone 1
+              <i style="background:#34D399"></i>100 ft Perimeter Zone 2
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PROPERTY INSURABILITY X-RAY ==================== -->
+      <section id="view-xray" class="view" aria-label="Home Insurability X-Ray">
+        <div class="pad">
+          <div class="hero-card">
+            <div class="eyebrow">FEMA · 3DEP DEM · NOAA 10-YR HAIL · 2026 SATELLITE</div>
+            <h1>Will Insurance Drop This House?</h1>
+            <p class="muted">Scan any US street address or Zillow listing to uncover hidden micro-basin flood traps, roof canopy flags, 10-year NOAA hail hits &amp; home-hardening discounts.</p>
+
+            <form id="xray-form" class="xray-search">
+              <input id="xray-input" type="search" placeholder="e.g. Miami, FL 33131 · Los Angeles, CA 90272" autocomplete="off">
+              <button type="submit" class="btn-primary">Scan Home</button>
+            </form>
+
+            <div class="preset-row" id="xray-presets"></div>
+          </div>
+
+          <div id="xray-loading" class="loading-box hidden">
+            <div class="spinner"></div>
+            <span>Running FEMA, 9-point DEM flood-trap &amp; NOAA hail X-Ray…</span>
+          </div>
+
+          <div id="xray-result" class="xray-result hidden"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: HOME HARDENING & SAVINGS ==================== -->
+      <section id="view-harden" class="view" aria-label="Home Hardening Mitigation Checklist">
+        <div class="pad">
+          <div class="hero-card pro-hero">
+            <div class="eyebrow gold">IBHS &amp; CARRIER UNDERWRITING PLAYBOOK</div>
+            <h2>Lower Your Rate &amp; Stop Non-Renewal</h2>
+            <p class="muted">Check off each mitigation step after completing it to estimate your underwriting risk drop and prep documentation for your carrier.</p>
+            <div class="save-meter">
+              <div><small>EST. ANNUAL SAVINGS POTENTIAL</small><strong id="harden-savings">$0 / yr</strong></div>
+              <span class="pill-soft" id="harden-count">0 / 6 done</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="harden-list" class="event-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: US INSURANCE CRISIS INDEX ==================== -->
+      <section id="view-crisis" class="view" aria-label="US Insurance Crisis Index">
+        <div class="pad">
+          <div class="sec-head">
+            <div>
+              <div class="eyebrow">60 HIGH-PRESSURE US METROS (2026)</div>
+              <h2>Non-Renewal &amp; Rate Shock Index</h2>
+            </div>
+          </div>
+          <div class="filter-pills" id="crisis-filters">
+            <button class="rchip active" data-st="ALL" type="button">All US</button>
+            <button class="rchip" data-st="CA" type="button">California</button>
+            <button class="rchip" data-st="FL" type="button">Florida</button>
+            <button class="rchip" data-st="TX" type="button">Texas</button>
+            <button class="rchip" data-st="CO" type="button">Colorado</button>
+            <button class="rchip" data-st="LA" type="button">Louisiana</button>
+            <button class="rchip" data-st="OK" type="button">Oklahoma</button>
+          </div>
+          <div id="crisis-list" class="event-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PRO & OFFICIAL SOURCES ==================== -->
+      <section id="view-account" class="view" aria-label="Pro Membership and Data Sources">
+        <div class="pad">
+          <div class="hero-card">
+            <div class="eyebrow">INSURESCOPE MEMBERSHIP</div>
+            <h2 id="acct-status-title">Free Tier Active</h2>
+            <p class="muted" id="acct-status-sub">Includes satellite roof-ring inspector, 60 crisis metro profiles, and 2 free full US address X-Ray audits.</p>
+            <div class="acct-actions">
+              <button id="btn-acct-upgrade" class="btn-primary" type="button">Unlock InsureScope Pro</button>
+              <button id="btn-acct-restore" class="btn-ghost" type="button">Restore Purchases</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Official Federal &amp; Satellite Data Sources</h3>
+            <ul class="source-list">
+              <li><strong>FEMA Flood Hazard &amp; National Risk Index (NRI):</strong> Live Flood Zones (AE/VE/X) &amp; county Wildfire, Flood, Hurricane, Tornado, Earthquake percentiles.</li>
+              <li><strong>9-Point Elevation Micro-Basin Scanner (3DEP / Open-Meteo DEM):</strong> Samples 9 surrounding elevation points (~95 m ring) to detect hidden drainage bowls outside FEMA maps.</li>
+              <li><strong>NOAA SPC &amp; NWS 10-Year Hail Archive (2016–2026):</strong> 97,114 verified US roof hail strikes.</li>
+              <li><strong>Esri 2026 World Imagery (0.3 m):</strong> High-resolution satellite inspection with IBHS 5 ft / 30 ft / 100 ft wildfire defensible space rings.</li>
+            </ul>
+            <p class="small muted">Disclaimer: InsureScope is an independent educational &amp; due-diligence risk tool, not a licensed insurer or engineering firm.</p>
+          </div>
+
+          <div class="card">
+            <h3>Legal &amp; Support</h3>
+            <div class="legal-links">
+              <a href="privacy.html">Privacy Policy</a>
+              <a href="terms.html">Terms of Service</a>
+              <a href="refund.html">Refund &amp; Billing Policy</a>
+              <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Apple Standard EULA</a>
+              <a href="mailto:hello@atlaslabs.app">hello@atlaslabs.app</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Primary Navigation">
+      <button class="tab active" data-tab="sat" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        <span>Roof Sat</span>
+      </button>
+      <button class="tab" data-tab="xray" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 15l2 2 4-4"/></svg>
+        <span>X-Ray</span>
+      </button>
+      <button class="tab" data-tab="harden" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
+        <span>Harden</span>
+      </button>
+      <button class="tab" data-tab="crisis" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-5 4 3 4-6 4 4"/></svg>
+        <span>Crisis Map</span>
+      </button>
+      <button class="tab" data-tab="account" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>
+        <span>Pro</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- PAYWALL MODAL (Apple 3.1.2 + Web Paddle) -->
+  <div id="paywall-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Upgrade to InsureScope Pro">
+    <div class="modal-sheet">
+      <button class="modal-close" id="paywall-close" type="button">✕</button>
+      <div class="pw-head">
+        <img src="assets/logo_192.png" alt="InsureScope" class="pw-logo">
+        <div class="eyebrow gold">PROTECT YOUR BIGGEST ASSET</div>
+        <h2>InsureScope Pro</h2>
+        <p class="muted small">Unlimited US home &amp; Zillow X-Ray scans, hidden 3DEP flood traps, official PDF reports &amp; Realtor Pro mode.</p>
+      </div>
+      <ul class="pw-perks">
+        <li>✓ Unlimited US Address &amp; Zillow Listing X-Ray Scans</li>
+        <li>✓ Hidden 9-Point Micro-Basin Pluvial Flood Trap Detection</li>
+        <li>✓ 5 ft / 30 ft / 100 ft Satellite Roof Canopy Rings</li>
+        <li>✓ 1-Tap 1080×1920 Property X-Ray Card &amp; Printable PDF</li>
+        <li>✓ Home-Hardening Mitigation Plan to Lower Insurance Rates</li>
+      </ul>
+      <div class="plan-cards">
+        <button class="plan-card selected" data-plan="yearly" type="button">
+          <span class="plan-tag">BEST VALUE · SAVE 64%</span>
+          <div class="plan-row">
+            <div><div class="plan-name">Homeowner Watch Annual</div><div class="plan-sub">Unlimited scans + renewal watch · $2.50/mo</div></div>
+            <div class="plan-price" data-price-key="yearly">$29.99<small>/yr</small></div>
+          </div>
+        </button>
+        <button class="plan-card" data-plan="monthly" type="button">
+          <div class="plan-row">
+            <div><div class="plan-name">Home Buyer Monthly Sprint</div><div class="plan-sub">Scan every Zillow house · Cancel anytime</div></div>
+            <div class="plan-price" data-price-key="monthly">$6.99<small>/mo</small></div>
+          </div>
+        </button>
+        <button class="plan-card" data-plan="realtor" type="button">
+          <span class="plan-tag pro">REALTOR · INVESTOR PRO</span>
+          <div class="plan-row">
+            <div><div class="plan-name">Realtor &amp; Investor Annual</div><div class="plan-sub">Unlimited client PDFs &amp; parcel audits</div></div>
+            <div class="plan-price" data-price-key="realtor">$199.99<small>/yr</small></div>
+          </div>
+        </button>
+      </div>
+      <button id="pw-buy-btn" class="btn-primary btn-full" type="button">Continue with Selected Plan</button>
+      <div class="pw-foot">
+        <button id="pw-restore-btn" class="link-btn" type="button">Restore Purchases</button>
+        <span>·</span>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms (EULA)</a>
+        <span>·</span>
+        <a href="privacy.html">Privacy</a>
+        <span>·</span>
+        <a href="refund.html">Refunds</a>
+      </div>
+      <p class="pw-fineprint">Subscriptions auto-renew unless canceled at least 24 hours before period end in iPhone Settings → Apple Account → Subscriptions. On web, payments are securely processed by Paddle.com (Merchant of Record).</p>
+    </div>
+  </div>
+
+  <!-- VERDICT CARD MODAL -->
+  <div id="cert-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet cert-sheet">
+      <button class="modal-close" id="cert-close" type="button">✕</button>
+      <h3>Property Insurability X-Ray Card</h3>
+      <p class="small muted">Share with your realtor, home inspector, or save HD PNG (1080×1920).</p>
+      <div class="cert-preview-wrap"><canvas id="cert-canvas" width="1080" height="1920"></canvas></div>
+      <div class="cert-actions">
+        <button id="cert-share-btn" class="btn-primary" type="button">Share / Save PNG</button>
+        <button id="cert-print-btn" class="btn-ghost" type="button">Print PDF Report</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data/insure_bundle.js"></script>
+  <script src="api.js"></script>
+  <script src="cert_card.js"></script>
+  <script src="paddle_web.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
